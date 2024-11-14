@@ -42,7 +42,6 @@ library
     , directory >=1.3.6.0
     , filepath
     , jsem
-    , lightblue
     , nlp-tools
     , parsec
     , shelly
@@ -65,31 +64,6 @@ executable parserModules-exe
     , directory >=1.3.6.0
     , filepath
     , jsem
-    , lightblue
-    , nlp-tools
-    , parsec
-    , parserModules
-    , shelly
-    , text
-    , unicode-show
-    , yaml >=0.11.8.0
-  default-language: Haskell2010
-
-executable printEc
-  main-is: printLightblue.hs
-  other-modules:
-      Paths_parserModules
-  hs-source-dirs:
-      app
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
-  build-depends:
-      aeson
-    , base >=4.7 && <5
-    , bytestring >=0.10.12.0
-    , directory >=1.3.6.0
-    , filepath
-    , jsem
-    , lightblue
     , nlp-tools
     , parsec
     , parserModules
@@ -114,7 +88,6 @@ test-suite parserModules-test
     , directory >=1.3.6.0
     , filepath
     , jsem
-    , lightblue
     , nlp-tools
     , parsec
     , parserModules
