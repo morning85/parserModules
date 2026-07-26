@@ -37,7 +37,7 @@ data Arg = Arg {
     -- | target of the argument
     target :: String,
     -- | sidereal time
-    sid :: Maybe Int,
+    sid :: Maybe T.Text,
     -- | destination argument id
     argId :: Maybe Int
 } deriving (Eq)
@@ -168,7 +168,7 @@ argParser = do
     _ <- string "target="
     tar <- quoteParser
     optional sep
-    s <- optionMaybe $ idParser "sid"
+    s <- optionMaybe $ sidParser "sid"
     ai <- optionMaybe $ idParser "id"
     _ <- string "/>"
     return $ Arg {argType = at,
@@ -182,6 +182,12 @@ argParser = do
             i <- quoteParser
             optional sep
             return $ read $ (filter (\x -> isDigit x) i)
+        sidParser :: String -> Parser T.Text
+        sidParser str = do
+            _ <- string $ str ++ "="
+            s <- quoteParser
+            optional sep
+            return $ T.pack s
 
 -- | 体言か用言かをパーズする
 kwjaCategory :: Parser T.Text
