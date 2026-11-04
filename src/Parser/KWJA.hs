@@ -13,6 +13,7 @@ A parser for the output text of a Japanese text analyzer, KWJA.
 module Parser.KWJA (
     KWJAData(..),
     Arg(..),
+    NamedEntity(..),
     KWJANode(..),
     callKWJA,
     parseKWJAFromFile
@@ -43,12 +44,26 @@ data Arg = Arg {
 } deriving (Eq)
 
 
+-- | Named Entity (e.g. <NE:PERSON:太郎>)
+data NamedEntity = NamedEntity {
+    -- | NE type (PERSON, LOCATION, ORGANIZATION, ARTIFACT, DATE, TIME, MONEY, PERCENT, OPTIONAL)
+    neType :: T.Text,
+    -- | surface string of the NE
+    neString :: T.Text
+} deriving (Eq)
+
+instance Show NamedEntity where
+    show (NamedEntity {neType = t, neString = s}) =
+        concat ["(", T.unpack t, ",", T.unpack s, ")"]
+
 data KWJANode = KWJANode {
     -- | destination node id
     dest :: Int,
     -- |
     --  D or P or A or I
     nodeType :: Char,
+    -- | named entity (if any)
+    namedEntity :: Maybe NamedEntity,
     -- |list of argument structures
     args :: Maybe [Arg],
     -- | category
@@ -68,8 +83,8 @@ instance Show Arg where
         concat ["(",a, ",", t, ",", show s, ",", show ai,")"]
 
 instance Show KWJANode where
-    show (KWJANode {dest=d, nodeType=n, args=a, cats=c, tense=t,level=l,others=o}) =
-        concat ["(",show d, ",", show n, ",", show a, ",", show c, ",", show t, ",", show l, ",", show o, ")"]
+    show (KWJANode {dest=d, nodeType=n, namedEntity=e, args=a, cats=c, tense=t,level=l,others=o}) =
+        concat ["(",show d, ",", show n, ",", show e, ",", show a, ",", show c, ",", show t, ",", show l, ",", show o, ")"]
 
 -- | Data format for KWJA analysis line
 data KWJAData =
@@ -144,7 +159,7 @@ kwjaNode = do
     d <- (try (string "-1")) <|> (many1 digit)
     nt <- oneOf "DPAI"
     optional sep
-    optional $ try ne                               -- NEの情報は捨てる
+    e <- optionMaybe $ try ne                       -- NEの種類と文字列
     arg <-  optionMaybe $ many argParser           -- 項構造データ(ないときもある
     c <- optionMaybe $ many (try kwjaCategory)   -- 体言 | 用言 | [用言,体言]
     optional $ try sm                               -- <SM-主体>は捨てる
@@ -153,6 +168,7 @@ kwjaNode = do
     other <- optionMaybe $ many (othersParser)     -- その他
     return $ KWJA KWJANode {dest = (read d),
                             nodeType = nt,
+                            namedEntity = e,
                             args = arg,
                             cats = c,
                             tense = t,
@@ -216,13 +232,15 @@ othersParser = do
     _ <- char '>'
     return $ T.pack s
 
--- | Named Entityとしての情報
-ne :: Parser ()
+-- | Named Entityとしての情報 <NE:種類:文字列>
+ne :: Parser NamedEntity
 ne = do
   _ <- try $ string "<NE:"
-  _ <- many1 $ noneOf ">"
+  t <- many1 $ noneOf ":>"
+  _ <- char ':'
+  s <- many1 $ noneOf ">"
   _ <- char '>'
-  return ()
+  return $ NamedEntity {neType = T.pack t, neString = T.pack s}
 
 -- | <SM-主体>
 sm :: Parser ()
