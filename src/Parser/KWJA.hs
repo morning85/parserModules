@@ -16,6 +16,7 @@ module Parser.KWJA (
     NamedEntity(..),
     KWJANode(..),
     callKWJA,
+    kwjaParser,
     parseKWJAFromFile
     ) where
 
